@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: data
+spec:
+  description: Data platform components
+  sourceRepos:
+    - {{ .Values.repoURL }}
+    {{- range .Values.chartRepositories }}
+    - {{ . }}
+    {{- end }}
+  destinations:
+    {{- range .Values.namespaces }}
+    - server: https://kubernetes.default.svc
+      namespace: {{ . }}
+    {{- end }}
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

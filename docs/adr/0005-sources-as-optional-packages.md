@@ -1,6 +1,6 @@
 # 0005. Package each source database as an optional unit
 
-- Status: Accepted
+- Status: Superseded by [0015](0015-declare-releases-in-git.md)
 - Date: 2026-12-28
 - Deciders: hungfnguyen
 

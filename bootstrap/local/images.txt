@@ -1,0 +1,7 @@
+# Images loaded into the kind nodes: <source> <tag> <name used in the cluster>
+# Oracle publishes arm64 images under a separate "-aarch64" tag, so bootstrap
+# picks the right one. A multi-architecture mirror will replace this file.
+# Keep the tags in sync with infras/data/local/mysql/.
+container-registry.oracle.com/mysql/community-operator 26.10.0-2.3.2 ghcr.io/hungfnguyen/mysql/community-operator
+container-registry.oracle.com/mysql/community-server 8.4.13 ghcr.io/hungfnguyen/mysql/community-server
+container-registry.oracle.com/mysql/community-router 26.10.0 ghcr.io/hungfnguyen/mysql/community-router

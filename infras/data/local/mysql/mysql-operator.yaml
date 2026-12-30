@@ -1,0 +1,8 @@
+release:
+  name: mysql-operator
+  namespace: mysql-operator
+
+chart:
+  repository: https://mysql.github.io/mysql-operator/
+  name: mysql-operator
+  version: 2.3.2

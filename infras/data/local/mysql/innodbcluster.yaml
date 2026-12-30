@@ -1,0 +1,55 @@
+release:
+  name: mysql
+  namespace: src-mysql
+
+chart:
+  repository: https://mysql.github.io/mysql-operator/
+  name: mysql-innodbcluster
+  version: 2.3.2
+
+# Argo CD renders charts without access to the cluster.
+disableLookups: true
+
+serverVersion: 8.4.13
+serverInstances: 3
+baseServerId: 1000
+
+# Router has no 8.4.13 image, so it cannot follow the server version.
+routerInstances: 1
+router:
+  version: 26.10.0
+
+# Created by bootstrap.
+credentials:
+  root:
+    secretName: mysql-root
+
+tls:
+  useSelfSigned: true
+
+datadirVolumeClaimTemplate:
+  accessModes: ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+# The operator already enables GTID, ROW format and full row images.
+serverConfig:
+  mycnf: |
+    [mysqld]
+    innodb_buffer_pool_size=128M
+    # Column names in the binlog, for CDC.
+    binlog_row_metadata=FULL
+    # How long a connector may be down before it loses its position: 7 days.
+    binlog_expire_logs_seconds=604800
+
+# The operator reads this only when it first creates the pods.
+podSpec:
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              component: mysqld
+              mysql.oracle.com/cluster: mysql

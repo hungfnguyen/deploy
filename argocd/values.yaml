@@ -1,0 +1,11 @@
+# environment, repoURL and revision are set by bootstrap.
+environment: local
+repoURL: https://github.com/hungfnguyen/deploy.git
+revision: main
+
+# What releases may use. Extend these lists when adding a component.
+chartRepositories:
+  - https://mysql.github.io/mysql-operator/
+namespaces:
+  - mysql-operator
+  - src-mysql

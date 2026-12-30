@@ -1,0 +1,57 @@
+# One Application per file: infras/data/<environment>/<component>/<release>.yaml
+# general.yaml holds values shared by the releases of a component.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: data
+spec:
+  goTemplate: true
+  goTemplateOptions: [missingkey=error]
+  generators:
+    - git:
+        repoURL: {{ .Values.repoURL }}
+        revision: {{ .Values.revision }}
+        files:
+          - path: infras/data/{{ .Values.environment }}/*/*.yaml
+          - path: infras/data/{{ .Values.environment }}/*/general.yaml
+            exclude: true
+  syncPolicy:
+    # Removing a release file must never delete a database.
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: {{ `"{{ .release.name }}"` }}
+      labels:
+        component: {{ `"{{ .path.basename }}"` }}
+    spec:
+      project: data
+      sources:
+        - repoURL: {{ `"{{ .chart.repository }}"` }}
+          chart: {{ `"{{ .chart.name }}"` }}
+          targetRevision: {{ `"{{ .chart.version }}"` }}
+          helm:
+            releaseName: {{ `"{{ .release.name }}"` }}
+            ignoreMissingValueFiles: true
+            valueFiles:
+              - {{ `"$config/{{ .path.path }}/general.yaml"` }}
+              - {{ `"$config/{{ .path.path }}/{{ .path.filename }}"` }}
+        - repoURL: {{ .Values.repoURL }}
+          targetRevision: {{ .Values.revision }}
+          ref: config
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: {{ `"{{ .release.namespace }}"` }}
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: true
+        # Releases start together, so one that needs another's CRDs retries.
+        retry:
+          limit: 10
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 2m
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

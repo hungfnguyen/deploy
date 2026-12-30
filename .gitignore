@@ -1,0 +1,11 @@
+# Cluster credentials written by bootstrap
+.kube/
+
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*.agekey
+
+.DS_Store

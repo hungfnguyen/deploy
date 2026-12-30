@@ -1,0 +1,23 @@
+# Argo CD itself is installed by bootstrap, not by Argo CD.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+
+configs:
+  cm:
+    # Without this, Argo CD reports the cluster as healthy before every MySQL
+    # member has joined.
+    resource.customizations.health.mysql.oracle.com_InnoDBCluster: |
+      local hs = { status = "Progressing", message = "Waiting for the operator" }
+      if obj.status ~= nil and obj.status.cluster ~= nil and obj.status.cluster.status ~= nil then
+        local s = obj.status.cluster.status
+        local online = obj.status.cluster.onlineInstances or 0
+        hs.message = s .. ", " .. online .. " of " .. obj.spec.instances .. " members online"
+        if s == "ONLINE" and online >= obj.spec.instances then
+          hs.status = "Healthy"
+        elseif s == "OFFLINE" or s == "NO_QUORUM" or s == "INVALID" then
+          hs.status = "Degraded"
+        end
+      end
+      return hs

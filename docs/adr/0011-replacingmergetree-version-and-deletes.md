@@ -35,7 +35,7 @@ Use the Kafka offset of the change event as the version.
 
 - **`row_version` column:** fails the two cases above.
 - **Binlog file and position:** differ between members, so they can go backwards after failover.
-- **GTID sequence number:** members can allocate from separate blocks, so ordering across failover is not guaranteed.
+- **GTID sequence number:** members allocate from separate blocks, so numbers go backwards. This was [observed in a failover test](evidence/0006-innodb-cluster-failover.md).
 - **`source.ts_ms`:** two changes in the same millisecond get the same version.
 
 ## Open questions

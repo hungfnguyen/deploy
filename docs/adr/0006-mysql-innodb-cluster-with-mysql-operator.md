@@ -1,7 +1,7 @@
 # 0006. Run MySQL as an InnoDB Cluster with MySQL Operator
 
-- Status: Proposed
-- Date: 2026-12-28
+- Status: Accepted
+- Date: 2026-12-30
 - Deciders: hungfnguyen
 
 ## Context
@@ -28,6 +28,7 @@ Checked on 2026-12-28:
 - The mirror must be updated with every version change.
 - Every table needs a primary key, as Group Replication requires.
 - Three members use more memory than a single instance.
+- Clients must retry: Router can refuse writes for some seconds after a member changes its address.
 
 ## Alternatives considered
 
@@ -36,7 +37,8 @@ Checked on 2026-12-28:
 - **MySQL Server 9.7 LTS:** newer, but no confirmation of Debezium support was found. It is the target of a later upgrade exercise.
 - **Architecture-specific tags in values:** works without a mirror, but needs different configuration per machine.
 
-## Open questions
+## Validation
 
-- Does a three-member cluster become healthy on kind, on both architectures, with the mirrored images?
-- Does the chosen Router version work with Server 8.4?
+A three-member cluster was tested on kind on arm64. Deleting the primary stopped writes for about 2.4 seconds and lost no acknowledged rows. Router 26.10.0 worked with Server 8.4.13. See [the test results](evidence/0006-innodb-cluster-failover.md).
+
+Still to verify during implementation: amd64 nodes, and images pulled from the GHCR mirror.
