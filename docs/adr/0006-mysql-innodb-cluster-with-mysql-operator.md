@@ -1,0 +1,42 @@
+# 0006. Run MySQL as an InnoDB Cluster with MySQL Operator
+
+- Status: Proposed
+- Date: 2026-12-28
+- Deciders: hungfnguyen
+
+## Context
+
+The source should fail over like a production database, because surviving failover is one of the hardest parts of CDC.
+
+Checked on 2026-12-28:
+
+- Operator series 8.4 and 9.7 are discontinued. The operator now has a single release line that also supports MySQL Server 8.4.
+- Oracle publishes each architecture under its own tag: plain tags are amd64 only, and arm64 images end in `-aarch64`.
+- The operator builds image names from the version and does not select an architecture.
+- MySQL Router has no `8.4.13` tag, while its version defaults to the server version.
+
+## Decision
+
+- Run a three-member InnoDB Cluster with MySQL Router.
+- Use the current operator release with **MySQL Server 8.4 LTS**.
+- Mirror the amd64 and arm64 images to GHCR as multi-architecture images, and point `imageRepository` at the mirror.
+- Set the Router version explicitly.
+
+## Consequences
+
+- One set of values works on Mac and Linux.
+- The mirror must be updated with every version change.
+- Every table needs a primary key, as Group Replication requires.
+- Three members use more memory than a single instance.
+
+## Alternatives considered
+
+- **Single MySQL StatefulSet:** lighter, but cannot exercise failover.
+- **Percona operators:** mature, but move away from upstream MySQL.
+- **MySQL Server 9.7 LTS:** newer, but no confirmation of Debezium support was found. It is the target of a later upgrade exercise.
+- **Architecture-specific tags in values:** works without a mirror, but needs different configuration per machine.
+
+## Open questions
+
+- Does a three-member cluster become healthy on kind, on both architectures, with the mirrored images?
+- Does the chosen Router version work with Server 8.4?
