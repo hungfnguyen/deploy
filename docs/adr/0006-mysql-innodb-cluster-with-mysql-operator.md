@@ -34,7 +34,7 @@ Checked on 2026-12-28:
 
 - **Single MySQL StatefulSet:** lighter, but cannot exercise failover.
 - **Percona operators:** mature, but move away from upstream MySQL.
-- **MySQL Server 9.7 LTS:** newer, but no confirmation of Debezium support was found. It is the target of a later upgrade exercise.
+- **MySQL Server 9.7 LTS:** newer, and supported since Debezium 3.7 at the latest. Kept as the target of an upgrade exercise with CDC running.
 - **Architecture-specific tags in values:** works without a mirror, but needs different configuration per machine.
 
 ## Validation
