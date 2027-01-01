@@ -36,6 +36,13 @@ kubectl -n clickhouse exec -it chi-analytics-main-0-0-0 -- clickhouse-client --u
 
 The passwords are in the secrets `mysql-root` (namespace `src-mysql`) and `clickhouse-admin` (namespace `clickhouse`). In k9s, select a secret and press `x` to decode it.
 
+Browse the schemas of the messages at http://localhost:8888. The page loads them from port 8081, so keep both commands running:
+
+```bash
+kubectl -n kafka port-forward svc/schema-registry 8081:8080 &
+kubectl -n kafka port-forward svc/schema-registry-ui 8888:8080
+```
+
 Delete the cluster and all its data:
 
 ```bash
@@ -62,6 +69,21 @@ Add these in one pull request, all under `infras/data/<environment>/`:
 4. `kafka/connect.yaml`: the table in `table.include.list`, and its topic in `topics` and `topic2TableMap`.
 
 Debezium reads the changes of a new table from then on. Rows that were there before need a new snapshot.
+
+### Changing a table
+
+Add the column to ClickHouse first, then to MySQL, both with a new migration. Put it at the end of the MySQL table. Rows that exist keep `NULL` in ClickHouse until they change, even if the column has a default.
+
+Any other change, such as dropping a column, stops the connector `mysql-source`, because it breaks the schema of the topic ([ADR 0009](docs/adr/0009-protobuf-and-schema-registry.md)). To allow it, with the port-forward to 8081 running:
+
+```bash
+rule() { curl -X PUT -H 'Content-Type: application/json' -d "{\"compatibility\":\"$1\"}" \
+  http://localhost:8081/apis/ccompat/v7/config/mysql.shop.customers-value; }
+rule NONE
+kubectl -n kafka annotate kafkaconnector mysql-source strimzi.io/restart=true
+# Change a row, and check that it arrives in ClickHouse. Then protect the schema again:
+rule BACKWARD
+```
 
 To run your own version, fork the repository and bootstrap from your fork. Argo CD follows the `origin` of your clone.
 

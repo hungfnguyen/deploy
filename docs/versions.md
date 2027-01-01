@@ -1,6 +1,6 @@
 # Versions
 
-Versions chosen by the policy in [ADR 0014](adr/0014-version-selection-policy.md). All are pinned in the configuration, except Apicurio Registry, which is a candidate.
+Versions chosen by the policy in [ADR 0014](adr/0014-version-selection-policy.md). All are pinned in the configuration.
 
 | Component | Version | Checked |
 |---|---|---|
@@ -10,8 +10,9 @@ Versions chosen by the policy in [ADR 0014](adr/0014-version-selection-policy.md
 | Strimzi | 1.4.0 | Supports Kubernetes 1.32 to 1.37; tested on kind |
 | Kafka | 4.4.0 | Default of Strimzi 1.4.0 |
 | Debezium | 3.8.0 | Built with Kafka 4.4.0; tested with MySQL 8.4.13 through Router |
-| ClickHouse Kafka Connect sink | 1.7.0 | Writes defaults instead of NULL for some types; the Connect image works around it |
-| Apicurio Registry | 3.3.7 | Not tested yet |
+| ClickHouse Kafka Connect sink | 1.7.0 | Tested with Protobuf; with a converter that keeps defaults in the schema, it writes those instead of NULL for some types |
+| Confluent Protobuf converter | 8.4.2 | Tested with Apicurio Registry; Confluent Community License |
+| Apicurio Registry | 3.4.1 | Images exist for amd64 and arm64; 3.3.7 sometimes does not answer a request |
 | Altinity operator for ClickHouse | 0.28.2 | |
 | ClickHouse | 25.8.33.6 | LTS; tested with the sink |
 | dbmate | 2.39.0 | Runs the migrations of MySQL and ClickHouse |

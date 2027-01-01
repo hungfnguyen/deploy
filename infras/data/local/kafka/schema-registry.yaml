@@ -1,0 +1,18 @@
+release:
+  name: schema-registry
+  namespace: kafka
+
+chart:
+  repository: registry-1.docker.io/hungfnguyen28
+  name: apicurio-registry
+  version: 0.1.0
+
+bootstrapServers: events-kafka-bootstrap:9092
+
+# A change that breaks a schema stops the source connector before it sends
+# anything (ADR 0009).
+rules:
+  compatibility: BACKWARD
+
+ui:
+  enabled: true

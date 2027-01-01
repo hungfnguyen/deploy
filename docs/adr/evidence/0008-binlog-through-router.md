@@ -20,3 +20,5 @@ After the primary was killed, the member that Debezium was reading became the ne
 ## NULL in a column with a default
 
 `marketing_opt_in TINYINT NULL DEFAULT 0` held `NULL` in MySQL and in Kafka, but arrived in ClickHouse as `0`. The sink reads `INT8`, `DECIMAL` and date types with `Struct.get()`, which returns the default of the schema for a missing value. The `RemoveDefaults` transform in the Connect image removes the defaults first; with it, `NULL` arrives as `NULL`.
+
+This test used JSON messages. The Protobuf messages that replaced them ([ADR 0009](../0009-protobuf-and-schema-registry.md)) do not carry defaults, so the transform was removed.

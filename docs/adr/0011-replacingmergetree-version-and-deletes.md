@@ -28,6 +28,7 @@ Use the Kafka offset of the change event as the version.
 - Updates, deletes, re-inserts and repeated delivery by the sink give the correct result in the test.
 - The version does not depend on MySQL binlog positions, which differ between members.
 - The partition count of a topic must not change, because a key could move to a partition with lower offsets.
+- The bytes of a message key must not change for the same reason, so keys are plain JSON ([ADR 0009](0009-protobuf-and-schema-registry.md)).
 - If a topic is recreated, its offsets restart. The matching ClickHouse table must be rebuilt as well.
 - Deletes missed because binlogs were purged stay invisible. Reconciliation has to find them.
 

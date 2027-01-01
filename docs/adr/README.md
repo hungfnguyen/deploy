@@ -12,7 +12,7 @@ Why the CDC Lab is built the way it is. See [ADR 0001](0001-record-architecture-
 | [0006](0006-mysql-innodb-cluster-with-mysql-operator.md) | Run MySQL as an InnoDB Cluster with MySQL Operator | Accepted |
 | [0007](0007-debezium-on-kafka-connect.md) | Run Debezium on Kafka Connect | Accepted |
 | [0008](0008-debezium-binlog-endpoint.md) | Choose the endpoint Debezium reads the binlog from | Accepted |
-| [0009](0009-avro-and-schema-registry.md) | Use Avro with a schema registry | Proposed |
+| [0009](0009-protobuf-and-schema-registry.md) | Send Protobuf and keep schemas in Apicurio Registry | Accepted |
 | [0010](0010-clickhouse-sink-delivery-semantics.md) | Load ClickHouse at least once into idempotent tables | Accepted |
 | [0011](0011-replacingmergetree-version-and-deletes.md) | Version ReplacingMergeTree rows by Kafka offset | Accepted |
 | [0012](0012-generate-secrets-at-bootstrap.md) | Generate secrets at bootstrap | Accepted |
