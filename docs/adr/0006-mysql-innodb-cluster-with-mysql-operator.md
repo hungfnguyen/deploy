@@ -19,7 +19,7 @@ Checked on 2026-12-28:
 
 - Run a three-member InnoDB Cluster with MySQL Router.
 - Use the current operator release with **MySQL Server 8.4 LTS**.
-- Mirror the amd64 and arm64 images to GHCR as multi-architecture images, and point `imageRepository` at the mirror.
+- Mirror the amd64 and arm64 images to Docker Hub as multi-architecture images, and point `imageRepository` at the mirror.
 - Set the Router version explicitly.
 
 ## Consequences
@@ -41,4 +41,4 @@ Checked on 2026-12-28:
 
 A three-member cluster was tested on kind on arm64. Deleting the primary stopped writes for about 2.4 seconds and lost no acknowledged rows. Router 26.10.0 worked with Server 8.4.13. See [the test results](evidence/0006-innodb-cluster-failover.md).
 
-Still to verify during implementation: amd64 nodes, and images pulled from the GHCR mirror.
+Still to verify during implementation: amd64 nodes, and images pulled from the Docker Hub mirror.

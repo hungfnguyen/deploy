@@ -1,5 +1,5 @@
 # Shared by every release in this folder.
 image:
-  registry: ghcr.io/hungfnguyen
-  repository: mysql
+  registry: docker.io
+  repository: hungfnguyen28
   pullPolicy: IfNotPresent
