@@ -1,0 +1,44 @@
+# Target tables. Columns have the names of the source, plus two that the sink
+# adds. Read them with FINAL: see ADR 0010 and 0011.
+release:
+  name: shop-clickhouse
+  namespace: clickhouse
+
+chart:
+  repository: registry-1.docker.io/hungfnguyen28
+  name: db-migrations
+  version: 0.1.0
+
+database:
+  url: clickhouse://admin:$(DATABASE_PASSWORD)@clickhouse-analytics:9000/shop
+  passwordSecret:
+    name: clickhouse-admin
+    key: password
+
+# One statement per file.
+migrations:
+  20270101000001_create_customers.sql: |
+    -- migrate:up
+    CREATE TABLE customers (
+      id               Int64,
+      email            String,
+      full_name        String,
+      marketing_opt_in Nullable(Int16),
+      created_at       DateTime64(6, 'UTC'),
+      updated_at       DateTime64(6, 'UTC'),
+      -- Kafka offset of the change. The highest one wins.
+      __offset         UInt64,
+      __deleted        UInt8
+    ) ENGINE = ReplacingMergeTree(__offset, __deleted) ORDER BY id;
+  20270101000002_create_orders.sql: |
+    -- migrate:up
+    CREATE TABLE orders (
+      id             Int64,
+      customer_id    Int64,
+      status         LowCardinality(String),
+      total_amount   Decimal(18, 2),
+      created_at     DateTime64(6, 'UTC'),
+      updated_at     DateTime64(6, 'UTC'),
+      __offset       UInt64,
+      __deleted      UInt8
+    ) ENGINE = ReplacingMergeTree(__offset, __deleted) ORDER BY id;

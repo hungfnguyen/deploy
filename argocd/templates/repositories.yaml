@@ -1,0 +1,17 @@
+# Argo CD treats a Helm repository as an OCI registry only when told so.
+{{- range $repository := .Values.chartRepositories }}
+{{- if not (hasPrefix "https://" $repository) }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: charts-{{ regexReplaceAll "[^a-z0-9]+" $repository "-" }}
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: {{ $repository }}
+  url: {{ $repository }}
+  type: helm
+  enableOCI: "true"
+{{- end }}
+{{- end }}

@@ -1,0 +1,8 @@
+release:
+  name: strimzi
+  namespace: kafka
+
+chart:
+  repository: quay.io/strimzi-helm
+  name: strimzi-kafka-operator
+  version: 1.4.0

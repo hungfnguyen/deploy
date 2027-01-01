@@ -1,0 +1,89 @@
+release:
+  name: connect
+  namespace: kafka
+
+chart:
+  repository: registry-1.docker.io/hungfnguyen28
+  name: kafka-connect
+  version: 0.1.0
+
+image: docker.io/hungfnguyen28/kafka-connect-cdc:0.1.0
+bootstrapServers: events-kafka-bootstrap:9092
+secretNames: [mysql-debezium, clickhouse-sink]
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 1536Mi
+  limits:
+    memory: 1536Mi
+jvmOptions:
+  -Xms: 768m
+  -Xmx: 768m
+
+config:
+  # Topics are declared in events.yaml, so a new table cannot create one unnoticed.
+  topic.creation.enable: false
+  # Each message carries its own schema, until the schema registry of ADR 0009.
+  key.converter: org.apache.kafka.connect.json.JsonConverter
+  key.converter.schemas.enable: true
+  value.converter: org.apache.kafka.connect.json.JsonConverter
+  value.converter.schemas.enable: true
+  # By default, NULL in a column with a default value becomes that default.
+  value.converter.replace.null.with.default: false
+  # The repeated schemas compress well.
+  producer.compression.type: lz4
+
+connectors:
+  mysql-source:
+    class: io.debezium.connector.mysql.MySqlConnector
+    tasksMax: 1
+    config:
+      # Router sends this port to a secondary (ADR 0008).
+      database.hostname: mysql.src-mysql
+      database.port: 6447
+      database.user: ${secrets:kafka/mysql-debezium:username}
+      database.password: ${secrets:kafka/mysql-debezium:password}
+      # Must differ from every MySQL member and every other replica.
+      database.server.id: 5001
+      # A member that dies does not close its connections. Notice within 20 seconds
+      # instead of 2 minutes, and fail instead of retrying forever while the connector
+      # still reports RUNNING.
+      connect.keep.alive.interval.ms: 10000
+      connect.keep.alive.max.reconnect.attempts: 30
+      topic.prefix: mysql
+      database.include.list: shop
+      table.include.list: shop.customers,shop.orders
+      include.schema.changes: false
+      schema.history.internal.kafka.bootstrap.servers: events-kafka-bootstrap:9092
+      schema.history.internal.kafka.topic: mysql.schema-history
+      heartbeat.interval.ms: 10000
+      topic.heartbeat.prefix: heartbeat
+      # These topics are not compacted, so a second message per delete has no use.
+      tombstones.on.delete: false
+
+  clickhouse-sink:
+    class: com.clickhouse.kafka.connect.ClickHouseSinkConnector
+    tasksMax: 3
+    config:
+      topics: mysql.shop.customers,mysql.shop.orders
+      hostname: clickhouse-analytics.clickhouse
+      port: 8123
+      ssl: false
+      database: shop
+      username: ${secrets:kafka/clickhouse-sink:username}
+      password: ${secrets:kafka/clickhouse-sink:password}
+      topic2TableMap: mysql.shop.customers=customers,mysql.shop.orders=orders
+      # Stop on a bad record instead of skipping it (ADR 0010).
+      errors.tolerance: none
+      transforms: row,defaults,deleted,offset
+      # Change event to row. A delete becomes a row with __deleted set to "true".
+      transforms.row.type: io.debezium.transforms.ExtractNewRecordState
+      transforms.row.delete.tombstone.handling.mode: rewrite
+      transforms.row.replace.null.with.default: false
+      # Without this, the sink writes the default of a column instead of NULL.
+      transforms.defaults.type: io.github.hungfnguyen.cdc.RemoveDefaults
+      transforms.deleted.type: org.apache.kafka.connect.transforms.Cast$Value
+      transforms.deleted.spec: __deleted:boolean
+      transforms.offset.type: org.apache.kafka.connect.transforms.InsertField$Value
+      transforms.offset.offset.field: __offset

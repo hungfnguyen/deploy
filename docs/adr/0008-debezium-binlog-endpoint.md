@@ -1,7 +1,7 @@
 # 0008. Choose the endpoint Debezium reads the binlog from
 
-- Status: Proposed
-- Date: 2026-12-28
+- Status: Accepted
+- Date: 2027-01-01
 - Deciders: hungfnguyen
 
 ## Context
@@ -10,19 +10,20 @@ Debezium should not add load to the primary, and must resume after a member fail
 
 ## Decision
 
-Start with the Router read-only port. If replication connections through Router prove unreliable, connect directly to a secondary through its stable DNS name.
+Read through the Router read-only port. Check the connection every 10 seconds, and let the connector fail after 30 attempts to reconnect.
 
 ## Consequences
 
 - With Router, reconnecting to a healthy member needs no configuration change.
-- With a direct connection, losing that member stops the connector until its host is changed.
+- A member that dies is noticed within 20 seconds. With the defaults it took about 100 seconds, while the connector reported that it was running.
+- After a failover Debezium may be reading from the new primary, because Router does not move open connections. Restarting the connector moves it to a secondary.
 - Replication lag on the chosen secondary adds to end-to-end latency.
 
 ## Alternatives considered
 
 - **Read from the primary:** lowest latency, but adds load to the most critical member.
+- **Connect directly to one secondary:** no Router in between, but losing that member stops the connector until its host is changed.
 
-## Open questions
+## Validation
 
-- Does the binlog protocol work reliably through Router? No documentation confirming it was found.
-- After the member being read is killed, does the connector resume without losing events?
+The binlog protocol works through Router. Killing the member being read, and killing the primary during writes, both ended with identical data in MySQL and ClickHouse. See [the test results](evidence/0008-binlog-through-router.md).

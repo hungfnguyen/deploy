@@ -6,6 +6,12 @@ revision: main
 # What releases may use. Extend these lists when adding a component.
 chartRepositories:
   - https://mysql.github.io/mysql-operator/
+  - https://helm.altinity.com
+  # Without https://, the repository is an OCI registry.
+  - quay.io/strimzi-helm
+  - registry-1.docker.io/hungfnguyen28
 namespaces:
   - mysql-operator
   - src-mysql
+  - kafka
+  - clickhouse

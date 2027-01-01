@@ -1,0 +1,27 @@
+release:
+  name: mysql-users
+  namespace: src-mysql
+
+chart:
+  repository: registry-1.docker.io/hungfnguyen28
+  name: mysql-users
+  version: 0.1.0
+
+image:
+  tag: 8.4.13
+
+# Router sends this port to the primary.
+host: mysql
+port: 6446
+admin:
+  secretName: mysql-root
+
+users:
+  # Reads the binlog and takes the first snapshot.
+  - name: debezium
+    passwordSecret:
+      name: mysql-debezium
+      key: password
+    grants:
+      - SELECT ON shop.*
+      - RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT ON *.*

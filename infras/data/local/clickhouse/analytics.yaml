@@ -1,0 +1,21 @@
+release:
+  name: analytics
+  namespace: clickhouse
+
+chart:
+  repository: registry-1.docker.io/hungfnguyen28
+  name: clickhouse-cluster
+  version: 0.1.0
+
+users:
+  - name: admin
+    passwordSecret:
+      name: clickhouse-admin
+      key: password
+  # Kafka Connect.
+  - name: sink
+    passwordSecret:
+      name: clickhouse-sink
+      key: password
+    grants:
+      - SELECT, INSERT ON shop.*

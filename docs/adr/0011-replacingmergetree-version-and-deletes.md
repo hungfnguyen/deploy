@@ -1,7 +1,7 @@
 # 0011. Version ReplacingMergeTree rows by Kafka offset
 
-- Status: Proposed
-- Date: 2026-12-28
+- Status: Accepted
+- Date: 2027-01-01
 - Deciders: hungfnguyen
 
 ## Context
@@ -38,8 +38,10 @@ Use the Kafka offset of the change event as the version.
 - **GTID sequence number:** members allocate from separate blocks, so numbers go backwards. This was [observed in a failover test](evidence/0006-innodb-cluster-failover.md).
 - **`source.ts_ms`:** two changes in the same millisecond get the same version.
 
+## Validation
+
+The full path through Debezium, Kafka and the sink gives the same result as the SQL test. See [the test results](evidence/0008-binlog-through-router.md). The sink turns the text `__deleted` into a boolean with the `Cast` transform, which fits the `UInt8` column.
+
 ## Open questions
 
-- The test used SQL only. Does the full path through Debezium, Kafka and the sink behave the same?
-- `__deleted` arrives as text, while `is_deleted` must be `UInt8`. Where should it be converted?
 - When Debezium restarts and sends older events again, they get new, higher offsets. Is the temporary step back acceptable to readers?

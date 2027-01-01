@@ -12,6 +12,8 @@ Source schemas will change while the pipeline runs. Consumers need to detect inc
 
 Serialize events as Avro and store schemas in a registry. Try Apicurio Registry 3 first, through its Confluent-compatible API. Fall back to Confluent Schema Registry if the converters do not work with it.
 
+Until the registry is deployed, messages are JSON with embedded schemas, compressed with lz4. This keeps the types, and replacing it only changes the converters. Messages already in Kafka stay in the old format, so the switch must wait until the sink has read them.
+
 ## Consequences
 
 - Schema changes are versioned and can be checked for compatibility.

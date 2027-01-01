@@ -1,0 +1,14 @@
+release:
+  name: clickhouse-operator
+  namespace: clickhouse
+
+chart:
+  repository: https://helm.altinity.com
+  name: altinity-clickhouse-operator
+  version: 0.28.2
+
+fullnameOverride: clickhouse-operator
+
+# Created by bootstrap. The chart would use a password that everyone knows.
+secret:
+  create: false

@@ -33,7 +33,7 @@ check_tools() {
   done
   docker info >/dev/null 2>&1 || { echo "Docker is not running" >&2; exit 1; }
   if [ "$(docker info --format '{{.MemTotal}}')" -lt 10000000000 ]; then
-    echo "Warning: Docker has less than 10 GB of memory. MySQL fits, the full pipeline may not."
+    echo "Warning: Docker has less than 10 GB of memory. The full pipeline needs more: with 8 GB it overloads the machine."
   fi
 }
 
@@ -45,7 +45,7 @@ check_repository() {
 }
 
 create_cluster() {
-  if kind get clusters 2>/dev/null | grep -qx "$CLUSTER_NAME"; then
+  if grep -qx "$CLUSTER_NAME" <<<"$(kind get clusters 2>/dev/null)"; then
     kind export kubeconfig --name "$CLUSTER_NAME" --kubeconfig "$KUBECONFIG"
   else
     kind create cluster --name "$CLUSTER_NAME" --image "$NODE_IMAGE" \
@@ -76,15 +76,39 @@ load_images() {
   rm -f "$archive"
 }
 
-create_secrets() {
-  kubectl create namespace src-mysql --dry-run=client -o yaml | kubectl apply -f -
-  if kubectl -n src-mysql get secret mysql-root >/dev/null 2>&1; then
-    echo "mysql-root exists, keeping it"
+# create_secret <name> <password key> <namespaces> [key=value]...
+# Every namespace gets the same password. One that exists already is kept.
+create_secret() {
+  local name="$1" key="$2" namespaces="$3" namespace password="" literal
+  local literals=()
+  shift 3
+  for literal in "$@"; do literals+=("--from-literal=$literal"); done
+  for namespace in $namespaces; do
+    [ -n "$password" ] || password="$(kubectl -n "$namespace" get secret "$name" \
+      --ignore-not-found -o jsonpath="{.data.$key}" | openssl base64 -d -A)"
+  done
+  if [ -n "$password" ]; then
+    echo "$name exists, keeping its password"
   else
-    kubectl -n src-mysql create secret generic mysql-root \
-      --from-literal=rootUser=root --from-literal=rootHost=% \
-      --from-file=rootPassword=<(openssl rand -hex 24 | tr -d '\n')
+    password="$(openssl rand -hex 24)"
   fi
+  for namespace in $namespaces; do
+    # The password goes through a file descriptor, so it never shows up in the process list.
+    kubectl -n "$namespace" create secret generic "$name" --dry-run=client -o yaml \
+      "${literals[@]}" --from-file="$key"=<(printf %s "$password") | kubectl apply -f -
+  done
+}
+
+create_secrets() {
+  local namespace
+  for namespace in src-mysql kafka clickhouse; do
+    kubectl create namespace "$namespace" --dry-run=client -o yaml | kubectl apply -f -
+  done
+  create_secret mysql-root rootPassword src-mysql rootUser=root rootHost=%
+  create_secret mysql-debezium password "src-mysql kafka" username=debezium
+  create_secret clickhouse-admin password clickhouse username=admin
+  create_secret clickhouse-sink password "clickhouse kafka" username=sink
+  create_secret clickhouse-operator password clickhouse username=clickhouse_operator
 }
 
 install_argocd() {

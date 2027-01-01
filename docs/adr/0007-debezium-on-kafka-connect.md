@@ -1,7 +1,7 @@
 # 0007. Run Debezium on Kafka Connect
 
-- Status: Proposed
-- Date: 2026-12-28
+- Status: Accepted
+- Date: 2027-01-01
 - Deciders: hungfnguyen
 
 ## Context

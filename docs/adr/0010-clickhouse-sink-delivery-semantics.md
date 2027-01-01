@@ -1,7 +1,7 @@
 # 0010. Load ClickHouse at least once into idempotent tables
 
-- Status: Proposed
-- Date: 2026-12-31
+- Status: Accepted
+- Date: 2027-01-01
 - Deciders: hungfnguyen
 
 ## Context
@@ -24,3 +24,7 @@ Use the ClickHouse Kafka Connect sink with at-least-once delivery. Make the targ
 - **Exactly-once mode of the sink:** available, but needs extra state in ClickHouse and conflicts with buffering. Kept as a later experiment.
 - **Dead letter queue:** keeps the pipeline moving, but the sink moves the whole failed batch there, so good rows go missing together with the bad one.
 - **Kafka table engine:** a good way to learn ClickHouse, but error handling is harder. Kept as a comparison on one table.
+
+## Validation
+
+Delivering every record again left the data unchanged. See [the test results](evidence/0008-binlog-through-router.md).

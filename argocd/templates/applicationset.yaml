@@ -48,6 +48,8 @@ spec:
         # Releases start together, so one that needs another's CRDs retries.
         retry:
           limit: 10
+          # Retry with the latest commit, so a fix reaches a sync that is failing.
+          refresh: true
           backoff:
             duration: 10s
             factor: 2
